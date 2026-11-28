@@ -32,6 +32,7 @@ class SystemToolSource(
             "share_text" -> callShareText(argumentsJson)
             "start_foreground_task" -> callStartForeground(argumentsJson)
             "stop_foreground_task" -> callStopForeground(argumentsJson)
+            "http_fetch" -> callHttpFetch(argumentsJson)
             else -> null
         }
     }
@@ -108,6 +109,15 @@ class SystemToolSource(
         if (ok) ToolResult("任务已启动：$taskId（每 ${intervalMin} 分钟）")
         else ToolResult("任务启动失败：$taskId", isError = true)
     }.getOrElse { ToolResult("启动前台任务失败: ${it.message}", isError = true) }
+
+    private fun callHttpFetch(json: String): ToolResult = runCatching {
+        val params = parseToolArgs(json)
+        val url = params["url"] ?: return ToolResult("缺少参数 url", isError = true)
+        val offset = params["offset"]?.toIntOrNull() ?: 0
+        val bytes = HttpFetcher.fetch(url, offset)
+            ?: return ToolResult("抓取失败：仅支持 https，且需 5 秒内响应", isError = true)
+        ToolResult(bytes.toString(Charsets.UTF_8))
+    }.getOrElse { ToolResult("抓取失败: ${it.message}", isError = true) }
 
     private fun callStopForeground(json: String): ToolResult = runCatching {
         val params = parseToolArgs(json)

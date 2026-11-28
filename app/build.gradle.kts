@@ -133,8 +133,6 @@ kotlin {
 }
 
 dependencies {
-    // WASM 插件运行时: 纯 Kotlin 沙箱, 能力网关模式见 plugins/wasm (设计稿 2026-11-28)
-    implementation("io.github.charlietap.chasm:chasm:2.5.0")
     implementation("androidx.core:core-ktx:1.17.0")
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("androidx.exifinterface:exifinterface:1.3.7")

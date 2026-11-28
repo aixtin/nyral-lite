@@ -9,7 +9,7 @@ import android.util.Log
  *
  * 加载模式（混合热加载 + 冷加载）：
  *   - 热加载：start() 之后仍可 install/uninstall 单个插件，ServiceRegistry 实时查 Map
- *     天然支持热生效；ToolRegistry / EventBus / GateBus 也都是运行时遍历。
+ *     天然支持热生效；ToolRegistry / EventBus 也都是运行时遍历。
  *   - 冷加载：插件声明 Android 组件（BroadcastReceiver / ForegroundService 等）时，
  *     内核检查 manifest.needsColdStart() 返回 true，调用方应提示用户重启 App。
  *
@@ -33,8 +33,6 @@ class Kernel(
     val services: ServiceRegistry get() = registry
 
     val events: EventBus = DefaultEventBus()
-
-    val gates: GateBus = DefaultGateBus()
 
     /**
      * 批量安装插件（按依赖拓扑排序）。单个插件失败只回滚它自己，不影响其他插件。
@@ -65,7 +63,6 @@ class Kernel(
                 appContext = appContext,
                 services = services,
                 events = events,
-                gates = gates,
                 config = configStore.forPlugin(id),
             )
             handles[id] = handle

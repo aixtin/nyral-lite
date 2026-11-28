@@ -1,7 +1,6 @@
 package io.github.aixtin.nyrallite.plugins.storageprefs
 
 import io.github.aixtin.nyrallite.contract.ApiConfigStore
-import io.github.aixtin.nyrallite.contract.McpConfigStore
 import io.github.aixtin.nyrallite.contract.SessionStore
 import io.github.aixtin.nyrallite.contract.ToolSource
 import io.github.aixtin.nyrallite.contract.WorkspaceStore
@@ -31,7 +30,6 @@ class PrefsPlugin : Plugin {
         val sessions = FileSessionStore(dir)
         val workspace = FileWorkspaceStore(dir)
         ctx.services.provide(ApiConfigStore::class, SharedPrefsApiConfigStore(ctx.appContext))
-        ctx.services.provide(McpConfigStore::class, SharedPrefsMcpConfigStore(ctx.appContext))
         ctx.services.provide(SessionStore::class, sessions)
         ctx.services.provide(WorkspaceStore::class, workspace)
         // 摘要只记要点，原文由这个工具按需回读

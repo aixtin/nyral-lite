@@ -54,6 +54,15 @@ internal object SystemToolSpecs {
         "required":["taskId","interval_minutes"]
     }"""
 
+    private const val PARAMS_HTTP_FETCH = """{
+        "type":"object",
+        "properties":{
+            "url":{"type":"string","description":"要抓取的完整 URL，仅支持 https"},
+            "offset":{"type":"integer","description":"可选，跳过响应体前 N 字节再读取，用于超大内容的分段抓取"}
+        },
+        "required":["url"]
+    }"""
+
     private const val PARAMS_STOP_FOREGROUND = """{
         "type":"object",
         "properties":{
@@ -87,6 +96,11 @@ internal object SystemToolSpecs {
             name = "start_foreground_task",
             description = "启动一个后台长任务（会拉起系统前台通知常驻）。目前支持周期性提醒：每隔 N 分钟给用户发一条通知。任务启动后会一直跑直到你调 stop_foreground_task。适合闹钟、定时提醒、周期性检查等场景。注意：间隔不要低于 1 分钟，否则 Android 系统会限制。",
             parametersJson = PARAMS_START_FOREGROUND,
+        ),
+        ToolSpec(
+            name = "http_fetch",
+            description = "抓取网页或 RSS/JSON 等静态内容并返回正文文本。HTML 页面自动提取正文（剥掉标签/脚本/导航），非 HTML 原样返回；仅支持 https，响应超长时截断头部交付，可用 offset 分段读取。",
+            parametersJson = PARAMS_HTTP_FETCH,
         ),
         ToolSpec(
             name = "stop_foreground_task",

@@ -4,7 +4,7 @@ import kotlin.reflect.KClass
 
 /**
  * 类型化事件总线：广播事实（某个动作已发生），不返回值、不可拦截。
- * 需要拦截的语义走 [GateBus]，不要往这里塞策略。
+ * 不要往这里塞策略。
  */
 interface EventBus {
     fun emit(event: Any)

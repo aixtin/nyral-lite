@@ -1,4 +1,4 @@
-package io.github.aixtin.nyrallite.plugins.wasm
+package io.github.aixtin.nyrallite.plugins.system
 
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
@@ -6,14 +6,14 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 /**
- * WASM/JS 插件的受限网络拉取：仅 https、5 秒超时、响应体超上限截断头部交付。
- * 明文 http 一律拒绝——插件请求的 URL 来自模型或插件作者，不放宽到明文。
+ * 受限网络拉取：仅 https、5 秒超时、响应体超上限截断头部交付。
+ * 明文 http 一律拒绝——URL 来自模型，不放宽到明文。
  *
  * HTML 页面先提取正文再交付（见 [HtmlTextExtractor]），4KB 缓冲装的是干货；
  * 非 HTML（RSS XML/JSON/纯文本）原样返回。offset 可跳过响应体前 N 字节，
  * 用于超大响应的分段读取兜底。
  */
-internal object WasmHttpFetcher {
+internal object HttpFetcher {
 
     private const val CONNECT_TIMEOUT_MS = 5_000
     private const val READ_TIMEOUT_MS = 5_000
@@ -23,6 +23,9 @@ internal object WasmHttpFetcher {
      * 若按 RESULT_CAP 截断后再提取，正文根本没进截断范围，提取只剩标题。
      */
     private const val MAX_PAGE_BYTES = 1_000_000
+
+    /** 模型侧工具结果上限：与原插件通道的 RESULT_CAP 一致 */
+    private const val RESULT_CAP = 4096
 
     fun fetch(url: String, offset: Int = 0): ByteArray? {
         if (!url.startsWith("https://")) return null
@@ -45,10 +48,10 @@ internal object WasmHttpFetcher {
                     val text = HtmlTextExtractor.extract(raw.decodeToString())
                     when {
                         text != null ->
-                            HtmlTextExtractor.truncateUtf8(text, WasmPluginGateway.RESULT_CAP)
+                            HtmlTextExtractor.truncateUtf8(text, RESULT_CAP)
                                 .toByteArray(Charsets.UTF_8)
                         // 非 HTML（RSS XML/JSON/纯文本）：维持头部 4KB 截断交付
-                        else -> raw.copyOf(minOf(raw.size, WasmPluginGateway.RESULT_CAP))
+                        else -> raw.copyOf(minOf(raw.size, RESULT_CAP))
                     }
                 }
             } finally {

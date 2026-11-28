@@ -18,7 +18,6 @@ interface PluginContext {
 
     val services: ServiceRegistry
     val events: EventBus
-    val gates: GateBus
     val config: PluginConfig
 
     fun require(permission: Permission)

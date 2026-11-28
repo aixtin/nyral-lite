@@ -8,14 +8,16 @@ internal class DefaultPluginContext(
     override val appContext: Context,
     override val services: ServiceRegistry,
     override val events: EventBus,
-    override val gates: GateBus,
     override val config: PluginConfig,
     private val manifest: PluginManifest,
     private val effects: DisposableGroup,
 ) : PluginContext {
 
-    override fun require(permission: Permission) =
-        CapabilityGate.require(manifest, permission)
+    override fun require(permission: Permission) {
+        if (permission !in manifest.permissions) {
+            throw SecurityException("插件 ${manifest.id} 未在 manifest 声明权限 $permission")
+        }
+    }
 
     override fun effect(onDispose: () -> Unit): Disposable =
         Disposable(onDispose).also { effects.add(it) }

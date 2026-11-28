@@ -19,7 +19,6 @@ internal class PluginHandle(val plugin: Plugin) {
         appContext: Context,
         services: ServiceRegistry,
         events: EventBus,
-        gates: GateBus,
         config: PluginConfig,
     ) {
         val ctx = DefaultPluginContext(
@@ -27,7 +26,6 @@ internal class PluginHandle(val plugin: Plugin) {
             appContext = appContext,
             services = services,
             events = events,
-            gates = gates,
             config = config,
             manifest = manifest,
             effects = effects,

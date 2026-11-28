@@ -1,4 +1,4 @@
-package io.github.aixtin.nyrallite.plugins.wasm
+package io.github.aixtin.nyrallite.plugins.system
 
 import net.dankito.readability4j.Readability4J
 import org.jsoup.Jsoup
@@ -29,7 +29,7 @@ internal object HtmlTextExtractor {
         val bytes = text.toByteArray(Charsets.UTF_8)
         if (bytes.size <= maxBytes) return text
         // 尾部可能落在多字节字符中间，lenient 解码会把残缺序列替换掉
-        return String(bytes, 0, maxBytes, Charsets.UTF_8).trimEnd('�')
+        return String(bytes, 0, maxBytes, Charsets.UTF_8).trimEnd('\uFFFD')
     }
 
     /** 嗅探：头部出现 doctype/html 标签即视为 HTML（content-type 不可靠，不依赖它） */
@@ -40,5 +40,5 @@ internal object HtmlTextExtractor {
 
     /** 压缩连续空行，正文段落间最多留一个空行 */
     private fun normalize(text: String): String =
-        text.replace(Regex("\\n{3,}"), "\n\n").trim()
+        text.replace(Regex("\n{3,}"), "\n\n").trim()
 }

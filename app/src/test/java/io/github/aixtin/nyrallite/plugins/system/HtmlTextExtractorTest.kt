@@ -1,4 +1,4 @@
-package io.github.aixtin.nyrallite.plugins.wasm
+package io.github.aixtin.nyrallite.plugins.system
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

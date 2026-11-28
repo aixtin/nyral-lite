@@ -12,7 +12,6 @@ import androidx.core.widget.doAfterTextChanged
 import androidx.recyclerview.widget.RecyclerView
 import io.github.aixtin.nyrallite.contract.ApiConfigStore
 import io.github.aixtin.nyrallite.contract.AttachmentStores
-import io.github.aixtin.nyrallite.contract.SecuritySettingsStore
 import io.github.aixtin.nyrallite.kernel.get
 import io.github.aixtin.nyrallite.kernel.getOrNull
 import io.github.aixtin.nyrallite.plugins.voicestt.SpeechRecognizerFactory
@@ -25,10 +24,8 @@ class MainActivity : AppCompatActivity() {
 
     private val messages = mutableListOf<Message>()
     private lateinit var wiring: ChatWiring
-    private lateinit var gateSwitch: GateModeSwitch
     private lateinit var scrollButton: ScrollToBottomButton
     private lateinit var header: PersonaHeader
-    private lateinit var mcpWarning: McpWarningBar
     private lateinit var input: EditText
     private lateinit var voice: VoiceInput
 
@@ -57,7 +54,6 @@ class MainActivity : AppCompatActivity() {
             btnSend.alpha = if (btnSend.isEnabled) 1f else 0.4f
         }
         header = PersonaHeader.attach(this)
-        mcpWarning = McpWarningBar.attach(this)
 
         attachmentStores = kernel.services.get<AttachmentStores>()
         attachments = ImageAttachments(this, attachmentStores) { composerAttachments.render(it) }
@@ -66,7 +62,6 @@ class MainActivity : AppCompatActivity() {
             wiring.emptyState.refresh(wiring.sessions.currentPersonaId)
         }
         wiring.start()
-        wiring.controller.onToolsWarning = mcpWarning::show
 
         btnSend.setOnClickListener {
             wiring.controller.onSendButtonClick()
@@ -76,18 +71,6 @@ class MainActivity : AppCompatActivity() {
         // 点击标题栏进入设置页；有人设时这一栏显示头像 + 名字
         findViewById<View>(R.id.top_bar).setOnClickListener {
             startActivity(Intent(this, SettingsActivity::class.java))
-        }
-        // 门禁：单击循环切换档位并轻提示；长按进入门禁设置编辑白名单/禁止名单
-        val gateItem = findViewById<TextView>(R.id.bar_gate)
-        gateSwitch = GateModeSwitch(this, gateItem, kernel.services.get<SecuritySettingsStore>())
-        gateSwitch.refresh()
-        gateItem.setOnClickListener { gateSwitch.toggle() }
-        gateItem.setOnLongClickListener {
-            startActivity(Intent(this, SecurityConfigActivity::class.java))
-            true
-        }
-        findViewById<View>(R.id.toolbar_plugins).setOnClickListener {
-            startActivity(Intent(this, PluginsActivity::class.java))
         }
         findViewById<View>(R.id.toolbar_history).setOnClickListener { wiring.openHistory() }
         findViewById<View>(R.id.toolbar_memory).setOnClickListener {
@@ -124,14 +107,9 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        // 工具确认对话框需要前台界面：onResume/onPause 对称登记，
-        // 从自测页等子页面返回时自动重新登记（onCreate 只跑一次，覆盖后无人恢复）
-        (application as App).approval.attach(this)
         // 历史页可能删掉了当前会话：回到主界面时切到空会话
         wiring.resetIfMissing()
         header.refresh(wiring.sessions.currentPersonaId)
-        // 配置页可能改过档位，回来时刷新工具条
-        gateSwitch.refresh()
         if (!kernel.services.get<ApiConfigStore>().isConfigured()) {
             startActivity(Intent(this, ModelConfigActivity::class.java))
         }
@@ -140,8 +118,6 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onPause() {
-        // 与 onResume 的登记对称：离开前台先注销，返回时重新登记
-        (application as App).approval.detach(this)
         // 切后台时立即保存，避免系统在防抖窗口内回收进程丢草稿
         wiring.flushDraft()
         super.onPause()
