@@ -13,11 +13,14 @@ import io.github.aixtin.nyrallite.contract.ToolSpec
  *
  * 和 MCP 远程工具平级，由 MultiToolRegistry 聚合后对 ChatTransport 统一暴露。
  * 工具声明见 [SystemToolSpecs]；参数是 JSON 字符串，解析后调用契约方法。
+ *
+ * [searchConfig] 每次调用时重新取值，设置页改完即生效，不用重建插件。
  */
 class SystemToolSource(
     private val notifier: NotificationContract,
     private val dispatcher: IntentContract,
     private val foreground: ForegroundContract,
+    private val searchConfig: () -> SearchConfig = { SearchConfig() },
 ) : ToolSource {
 
     override val sourceId: String = "builtin:system-tools"
@@ -32,6 +35,7 @@ class SystemToolSource(
             "share_text" -> callShareText(argumentsJson)
             "start_foreground_task" -> callStartForeground(argumentsJson)
             "stop_foreground_task" -> callStopForeground(argumentsJson)
+            "web_search" -> callWebSearch(argumentsJson)
             "http_fetch" -> callHttpFetch(argumentsJson)
             else -> null
         }
@@ -114,10 +118,34 @@ class SystemToolSource(
         val params = parseToolArgs(json)
         val url = params["url"] ?: return ToolResult("缺少参数 url", isError = true)
         val offset = params["offset"]?.toIntOrNull() ?: 0
-        val bytes = HttpFetcher.fetch(url, offset)
-            ?: return ToolResult("抓取失败：仅支持 https，且需 5 秒内响应", isError = true)
+        val extract = params["extract"]?.lowercase()?.takeIf { it.isNotBlank() }
+            ?: HttpFetcher.EXTRACT_READABILITY
+        val bytes = HttpFetcher.fetch(url, offset, extract)
+            ?: return ToolResult("抓取失败：仅支持 https，且需在超时时间内响应", isError = true)
         ToolResult(bytes.toString(Charsets.UTF_8))
     }.getOrElse { ToolResult("抓取失败: ${it.message}", isError = true) }
+
+    private fun callWebSearch(json: String): ToolResult = runCatching {
+        val params = parseToolArgs(json)
+        val query = params["query"]?.takeIf { it.isNotBlank() }
+            ?: return ToolResult("缺少参数 query", isError = true)
+        val provider = params["provider"]?.lowercase()?.takeIf { it.isNotBlank() } ?: "searxng"
+        val cfg = searchConfig()
+        val hits = when (provider) {
+            "searxng" -> WebSearchClient.searchSearxng(cfg.searxngEndpoint, query)
+            "tavily" -> WebSearchClient.searchTavily(cfg.tavilyKey, query)
+            else -> return ToolResult("未知 provider：$provider（可选 searxng / tavily）", isError = true)
+        }
+        if (hits.isEmpty()) return ToolResult("没有搜到结果：$query")
+        val sb = StringBuilder()
+        hits.forEachIndexed { i, h ->
+            sb.append(i + 1).append(". ").append(h.title.ifBlank { "(无标题)" })
+            sb.append("\n   ").append(h.url)
+            if (h.snippet.isNotBlank()) sb.append("\n   ").append(h.snippet.take(200))
+            sb.append('\n')
+        }
+        ToolResult(sb.toString().trim())
+    }.getOrElse { ToolResult("搜索失败: ${it.message}", isError = true) }
 
     private fun callStopForeground(json: String): ToolResult = runCatching {
         val params = parseToolArgs(json)

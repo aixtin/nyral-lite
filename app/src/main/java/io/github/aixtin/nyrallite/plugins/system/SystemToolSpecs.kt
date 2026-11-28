@@ -58,9 +58,19 @@ internal object SystemToolSpecs {
         "type":"object",
         "properties":{
             "url":{"type":"string","description":"要抓取的完整 URL，仅支持 https"},
-            "offset":{"type":"integer","description":"可选，跳过响应体前 N 字节再读取，用于超大内容的分段抓取"}
+            "offset":{"type":"integer","description":"可选，跳过响应体前 N 字节再读取，用于超大内容的分段抓取"},
+            "extract":{"type":"string","description":"可选正文提取方式：readability（默认，快）或 jina（重路径，经 r.jina.ai 抓取，支持 PDF 和 JS 渲染页面，较慢）"}
         },
         "required":["url"]
+    }"""
+
+    private const val PARAMS_WEB_SEARCH = """{
+        "type":"object",
+        "properties":{
+            "query":{"type":"string","description":"搜索关键词"},
+            "provider":{"type":"string","description":"可选搜索引擎：searxng（默认）或 tavily"}
+        },
+        "required":["query"]
     }"""
 
     private const val PARAMS_STOP_FOREGROUND = """{
@@ -98,8 +108,13 @@ internal object SystemToolSpecs {
             parametersJson = PARAMS_START_FOREGROUND,
         ),
         ToolSpec(
+            name = "web_search",
+            description = "联网搜索，返回标题、链接与摘要的列表。需要最新信息、事实核查，或用户问到你不确定的近期事件时使用。先搜到链接，再用 http_fetch 读取正文细节。",
+            parametersJson = PARAMS_WEB_SEARCH,
+        ),
+        ToolSpec(
             name = "http_fetch",
-            description = "抓取网页或 RSS/JSON 等静态内容并返回正文文本。HTML 页面自动提取正文（剥掉标签/脚本/导航），非 HTML 原样返回；仅支持 https，响应超长时截断头部交付，可用 offset 分段读取。",
+            description = "抓取网页或 RSS/JSON 等静态内容并返回正文文本。HTML 页面自动提取正文（剥掉标签/脚本/导航），非 HTML 原样返回；仅支持 https，响应超长时截断头部交付，可用 offset 分段读取。extract=jina 走重路径，可读 PDF 和 JS 渲染页面。",
             parametersJson = PARAMS_HTTP_FETCH,
         ),
         ToolSpec(

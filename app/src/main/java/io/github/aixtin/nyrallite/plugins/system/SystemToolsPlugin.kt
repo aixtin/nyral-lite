@@ -20,8 +20,8 @@ import io.github.aixtin.nyrallite.kernel.provide
  * 契约层（NotificationContract / IntentContract / ForegroundContract）是纯接口，
  * 宿主实现，插件只注册服务，不直接 import android.*。
  *
- * 系统工具（send_notification / dial_phone / open_browser / share_text / start_timer）
- * 和 MCP 远程工具平级，由 MultiToolRegistry 聚合。
+ * 系统工具（send_notification / dial_phone / open_browser / share_text / web_search /
+ * http_fetch 等）和 MCP 远程工具平级，由 MultiToolRegistry 聚合。
  */
 class SystemToolsPlugin : Plugin {
 
@@ -37,7 +37,13 @@ class SystemToolsPlugin : Plugin {
         val notifier = NotificationSenderImpl(appContext)
         val dispatcher = IntentDispatcherImpl(appContext)
         val foregroundDispatcher = ForegroundDispatcher(appContext)
-        val toolSource = SystemToolSource(notifier, dispatcher, foregroundDispatcher)
+        // 搜索配置每次调用时从 prefs 重新读，设置页改完即生效
+        val toolSource = SystemToolSource(
+            notifier = notifier,
+            dispatcher = dispatcher,
+            foreground = foregroundDispatcher,
+            searchConfig = { SearchPrefs.load(appContext) },
+        )
 
         // 设备能力：定位 + 剪贴板（容器型应用拿不到的原生能力）
         val location = LocationProviderImpl(appContext)
@@ -57,4 +63,3 @@ class SystemToolsPlugin : Plugin {
         ctx.services.provide(ToolSource::class, deviceTools, requires = emptySet())
     }
 }
-
