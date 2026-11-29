@@ -27,7 +27,7 @@ internal class ToolCards(
         index = map
     }
 
-    /** 工具执行完成：回填结果、耗时与成功状态，并触发落盘。 */
+    /** 工具执行完成：回填结果、耗时、成功状态与产出附件，并触发落盘。 */
     fun applyResult(callId: String, result: ToolResult, durationMs: Long) {
         // 个别模型不给 id，按"第一张仍在运行的卡片"兜底（执行是串行的）
         val pos = index[callId]
@@ -39,6 +39,10 @@ internal class ToolCards(
         card.ok = !result.isError
         card.running = false
         card.durationMs = durationMs
+        if (result.attachments.isNotEmpty()) {
+            card.attachments = result.attachments
+            messages[pos].attachments = result.attachments
+        }
         adapter.notifyItemChanged(pos)
         onChanged()
     }

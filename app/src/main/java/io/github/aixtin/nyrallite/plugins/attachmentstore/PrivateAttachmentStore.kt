@@ -70,7 +70,11 @@ class PrivateAttachmentStore(private val dir: File) : AttachmentStore {
         "image/png" -> "png"
         "image/webp" -> "webp"
         "image/gif" -> "gif"
-        else -> "jpg"
+        "image/jpeg", "image/jpg" -> "jpg"
+        "text/plain" -> "txt"
+        "application/json" -> "json"
+        "application/pdf" -> "pdf"
+        else -> "bin"
     }
 
     companion object {

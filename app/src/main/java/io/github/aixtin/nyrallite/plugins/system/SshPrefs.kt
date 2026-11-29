@@ -9,6 +9,7 @@ import io.github.aixtin.nyrallite.plugins.storageprefs.KeyProtector
  * 秘密（密码 / 私钥）经 [KeyProtector] 加密后落盘；模型只能看到别名，
  * 主机、凭据等细节永远不进模型上下文。
  * 首次连接记录的主机指纹（TOFU）也存这里，后续连接校验防劫持。
+ * [Connection.via] 指向另一条连接的别名作为跳板，可递归多层。
  */
 object SshPrefs {
 
@@ -27,6 +28,8 @@ object SshPrefs {
         val user: String,
         val authType: String,
         val secret: String,
+        /** 跳板连接的别名；空串表示直连。 */
+        val via: String = "",
         val hostKeyFingerprint: String = "",
     )
 
@@ -48,6 +51,7 @@ object SshPrefs {
             user = sp.getString("$base/user", "root") ?: "root",
             authType = sp.getString("$base/auth", AUTH_PASSWORD) ?: AUTH_PASSWORD,
             secret = secret,
+            via = sp.getString("$base/via", "").orEmpty(),
             hostKeyFingerprint = sp.getString("$base/hostkey", "").orEmpty(),
         )
     }
@@ -62,6 +66,7 @@ object SshPrefs {
             .putString("$base/user", conn.user.trim())
             .putString("$base/auth", conn.authType)
             .putString("$base/secret", encSecret)
+            .putString("$base/via", conn.via.trim())
             .putString("$base/hostkey", conn.hostKeyFingerprint)
             .apply()
         val aliases = HashSet(sp.getStringSet(KEY_ALIASES, emptySet()))
@@ -78,6 +83,7 @@ object SshPrefs {
             .remove("$base/user")
             .remove("$base/auth")
             .remove("$base/secret")
+            .remove("$base/via")
             .remove("$base/hostkey")
             .apply()
         val aliases = HashSet(sp.getStringSet(KEY_ALIASES, emptySet()))

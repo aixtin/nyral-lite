@@ -1,23 +1,29 @@
 package io.github.aixtin.nyrallite
 
 import android.view.View
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
+import io.github.aixtin.nyrallite.contract.AttachmentRef
 import java.util.Locale
 
 /**
  * 工具调用卡片：折叠时只显示一行「工具 · 名称 / 状态 · 耗时」，
  * 点击展开参数与结果（超长截断，避免长结果把列表撑爆）。
+ * 工具产出的附件（如 ssh_fetch 取回的文件）在卡片内展示：图片出缩略图，其他出文件名条。
  */
 class ToolCallHolder(
     itemView: View,
     onToggle: (ToolCallHolder) -> Unit,
+    private val openAttachment: (AttachmentRef) -> ByteArray?,
+    private val onAttachmentClick: (AttachmentRef) -> Unit,
 ) : RecyclerView.ViewHolder(itemView) {
 
     private val title = itemView.findViewById<TextView>(R.id.tool_name)
     private val status = itemView.findViewById<TextView>(R.id.tool_status)
     private val detail = itemView.findViewById<TextView>(R.id.tool_detail)
+    private val attachmentsRow = itemView.findViewById<LinearLayout>(R.id.tool_attachments)
 
     init {
         // 点击落在内层卡片上，根布局只负责外边距
@@ -42,8 +48,62 @@ class ToolCallHolder(
                 status.setTextColor(ContextCompat.getColor(context, R.color.tool_fail))
             }
         }
+        bindAttachments(card.attachments)
         detail.visibility = if (card.expanded) View.VISIBLE else View.GONE
         if (card.expanded) detail.text = detailText(card)
+    }
+
+    private fun bindAttachments(attachments: List<AttachmentRef>) {
+        attachmentsRow.removeAllViews()
+        attachmentsRow.visibility = if (attachments.isEmpty()) View.GONE else View.VISIBLE
+        if (attachments.isEmpty()) return
+
+        val ctx = itemView.context
+        val density = ctx.resources.displayMetrics.density
+        val size = (THUMB_DP * density).toInt()
+        val gap = (GAP_DP * density).toInt()
+
+        attachments.forEachIndexed { idx, ref ->
+            if (ref.mime.startsWith("image/")) {
+                val image = android.widget.ImageView(ctx).apply {
+                    layoutParams = LinearLayout.LayoutParams(size, size).apply {
+                        marginStart = if (idx > 0) gap else 0
+                    }
+                    scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
+                    setBackgroundResource(R.drawable.bg_thumb)
+                    clipToOutline = true
+                    tag = ref.key
+                    setOnClickListener { onAttachmentClick(ref) }
+                }
+                attachmentsRow.addView(image)
+                AttachmentImages.load(ref, openAttachment, maxPx = size) { bitmap ->
+                    // 列表复用后 tag 会变，丢弃过期的解码结果
+                    if (image.tag == ref.key) bitmap?.let { image.setImageBitmap(it) }
+                }
+            } else {
+                val chip = TextView(ctx).apply {
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.WRAP_CONTENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT,
+                    ).apply {
+                        marginStart = if (idx > 0) gap else 0
+                    }
+                    text = "${ref.name}（${humanSize(ref.size)}）"
+                    textSize = 12f
+                    setTextColor(ContextCompat.getColor(ctx, R.color.text_secondary))
+                    setBackgroundResource(R.drawable.bg_thumb)
+                    setPadding(gap * 2, gap, gap * 2, gap)
+                }
+                attachmentsRow.addView(chip)
+            }
+        }
+    }
+
+    private fun humanSize(bytes: Long): String = when {
+        bytes <= 0L -> "未知大小"
+        bytes < 1024 -> "$bytes B"
+        bytes < 1024 * 1024 -> String.format(Locale.US, "%.1f KB", bytes / 1024.0)
+        else -> String.format(Locale.US, "%.1f MB", bytes / 1024.0 / 1024.0)
     }
 
     private fun detailText(card: ToolCard): String = buildString {
@@ -66,5 +126,7 @@ class ToolCallHolder(
     private companion object {
         /** 单段兜底上限，正常工具返回远小于此值。 */
         const val MAX_CHARS = 20_000
+        const val THUMB_DP = 96
+        const val GAP_DP = 4
     }
 }

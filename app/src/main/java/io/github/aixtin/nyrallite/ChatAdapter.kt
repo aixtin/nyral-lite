@@ -27,7 +27,7 @@ class ChatAdapter(
     private val onRetry: (Int) -> Unit,
     /** 附件字节读取：由宿主注入 AttachmentStores。 */
     private val openAttachment: (AttachmentRef) -> ByteArray? = { null },
-    /** 点击用户消息里的图片：进全屏查看。 */
+    /** 点击附件（用户消息或工具卡片里的图片）：进全屏查看。 */
     private val onAttachmentClick: (AttachmentRef) -> Unit = {},
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
@@ -64,7 +64,10 @@ class ChatAdapter(
             TYPE_USER -> UserMessageHolder(inflater.inflate(R.layout.item_user, parent, false))
             TYPE_TOOL -> ToolCallHolder(
                 inflater.inflate(R.layout.item_tool_call, parent, false),
-            ) { toggleToolCard(it) }
+                { toggleToolCard(it) },
+                openAttachment,
+                onAttachmentClick,
+            )
             else -> AiMessageHolder(inflater.inflate(R.layout.item_ai, parent, false)).also { holder ->
                 holder.thinking = ThinkingRow(holder, handler) { toggleDrawerAt(holder) }
             }

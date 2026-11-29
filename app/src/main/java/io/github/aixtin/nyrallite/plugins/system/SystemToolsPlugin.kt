@@ -2,6 +2,7 @@ package io.github.aixtin.nyrallite.plugins.system
 
 import android.content.Context
 import io.github.aixtin.nyrallite.ForegroundDispatcher
+import io.github.aixtin.nyrallite.contract.AttachmentStores
 import io.github.aixtin.nyrallite.contract.ClipboardContract
 import io.github.aixtin.nyrallite.contract.ForegroundContract
 import io.github.aixtin.nyrallite.contract.IntentContract
@@ -12,6 +13,7 @@ import io.github.aixtin.nyrallite.kernel.Permission
 import io.github.aixtin.nyrallite.kernel.Plugin
 import io.github.aixtin.nyrallite.kernel.PluginContext
 import io.github.aixtin.nyrallite.kernel.PluginManifest
+import io.github.aixtin.nyrallite.kernel.getOrNull
 import io.github.aixtin.nyrallite.kernel.provide
 
 /**
@@ -61,7 +63,12 @@ class SystemToolsPlugin : Plugin {
         // 注册 ToolSource，App.kt 里 MultiToolRegistry 聚合时 getAll(ToolSource::class) 就能拿到
         ctx.services.provide(ToolSource::class, toolSource, requires = emptySet())
         ctx.services.provide(ToolSource::class, deviceTools, requires = emptySet())
-        // SSH 工具：远程执行与取文件，连接配置存本机加密 prefs
-        ctx.services.provide(ToolSource::class, SshToolSource(appContext), requires = emptySet())
+        // SSH 工具：连接管理、远程执行、文件读写与取文件；配置全由模型经 ssh_config 落盘，
+        // 取回的文件经 AttachmentStores 注册成会话附件（App.kt 在插件安装前已提供）
+        ctx.services.provide(
+            ToolSource::class,
+            SshToolSource(appContext, ctx.services.getOrNull<AttachmentStores>()),
+            requires = emptySet(),
+        )
     }
 }

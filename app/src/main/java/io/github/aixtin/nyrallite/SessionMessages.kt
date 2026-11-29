@@ -44,6 +44,7 @@ internal object SessionMessages {
                     running = false,
                     durationMs = it.durationMs,
                 ),
+                attachments = m.attachments,
             )
         }
         m.role == Message.ROLE_AI && m.content.isBlank() && m.thinking.isBlank() -> null

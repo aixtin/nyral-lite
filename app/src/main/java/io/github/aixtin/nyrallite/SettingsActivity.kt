@@ -10,7 +10,6 @@ import androidx.core.view.WindowInsetsCompat
 import io.github.aixtin.nyrallite.contract.ApiConfigStore
 import io.github.aixtin.nyrallite.kernel.get
 import io.github.aixtin.nyrallite.plugins.system.SearchPrefs
-import io.github.aixtin.nyrallite.plugins.system.SshPrefs
 
 /** 设置主页：模型、搜索与关于三个入口。 */
 class SettingsActivity : AppCompatActivity() {
@@ -30,9 +29,6 @@ class SettingsActivity : AppCompatActivity() {
         }
         findViewById<View>(R.id.entry_search).setOnClickListener {
             startActivity(Intent(this, SearchConfigActivity::class.java))
-        }
-        findViewById<View>(R.id.entry_ssh).setOnClickListener {
-            startActivity(Intent(this, SshConfigActivity::class.java))
         }
         findViewById<View>(R.id.entry_about).setOnClickListener {
             startActivity(Intent(this, AboutActivity::class.java))
@@ -55,7 +51,5 @@ class SettingsActivity : AppCompatActivity() {
             }
         findViewById<TextView>(R.id.summary_search).text =
             SearchPrefs.load(this).searxngEndpoint
-        findViewById<TextView>(R.id.summary_ssh).text =
-            SshPrefs.aliases(this).joinToString("、").ifBlank { getString(R.string.settings_unset) }
     }
 }
