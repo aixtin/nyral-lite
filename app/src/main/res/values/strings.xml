@@ -170,4 +170,29 @@
     <string name="cleartext_warning_message">该地址使用明文 HTTP 传输，密钥和对话内容可能被同一网络中的设备截获。局域网自建服务常走 http，确认风险后可继续。</string>
     <string name="cleartext_warning_cancel">取消</string>
     <string name="cleartext_warning_save">仍要保存</string>
+    <string name="ssh_title">SSH 连接</string>
+    <string name="ssh_pick_alias">选择连接（选「＋ 新建连接」添加）</string>
+    <string name="ssh_alias">别名</string>
+    <string name="ssh_alias_hint">如 atin（字母数字下划线）</string>
+    <string name="ssh_host">主机地址</string>
+    <string name="ssh_host_hint">如 192.168.1.10 或 example.com</string>
+    <string name="ssh_port">端口</string>
+    <string name="ssh_user">用户名</string>
+    <string name="ssh_auth_type">认证方式</string>
+    <string name="ssh_secret">密码 / 私钥</string>
+    <string name="ssh_secret_hint">密码或 OpenSSH 私钥</string>
+    <string name="ssh_secret_configured">已配置，重填则覆盖</string>
+    <string name="ssh_hostkey_none">主机指纹：首次连接时自动记录</string>
+    <string name="ssh_hostkey_value">主机指纹：%1$s</string>
+    <string name="ssh_saved">已保存</string>
+    <string name="ssh_deleted">已删除</string>
+    <string name="ssh_alias_invalid">别名只能用字母、数字、下划线、短横线，最长 32 位</string>
+    <string name="ssh_required_missing">主机、用户名和密码/私钥不能为空</string>
+    <string name="ssh_alias_missing">该别名尚未保存</string>
+    <string name="ssh_delete">删除当前连接</string>
+    <string name="cfg_section_ssh">SSH</string>
+    <string-array name="ssh_auth_types">
+        <item>密码</item>
+        <item>私钥</item>
+    </string-array>
 </resources>

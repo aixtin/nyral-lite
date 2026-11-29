@@ -61,5 +61,7 @@ class SystemToolsPlugin : Plugin {
         // 注册 ToolSource，App.kt 里 MultiToolRegistry 聚合时 getAll(ToolSource::class) 就能拿到
         ctx.services.provide(ToolSource::class, toolSource, requires = emptySet())
         ctx.services.provide(ToolSource::class, deviceTools, requires = emptySet())
+        // SSH 工具：远程执行与取文件，连接配置存本机加密 prefs
+        ctx.services.provide(ToolSource::class, SshToolSource(appContext), requires = emptySet())
     }
 }
