@@ -17,12 +17,9 @@
     <string name="cfg_section_model">模型接入</string>
     <string name="cfg_section_search">搜索</string>
     <string name="search_title">搜索设置</string>
-    <string name="search_endpoint">SearXNG 端点</string>
-    <string name="search_endpoint_hint">https://searx.be</string>
     <string name="search_tavily_key">Tavily API Key</string>
     <string name="search_tavily_hint">tvly-…，留空则 tavily 不可用</string>
     <string name="search_saved">已保存</string>
-    <string name="search_endpoint_invalid">端点必须是 https:// 开头的地址</string>
     <string name="cfg_section_mcp">MCP 服务器</string>
     <string name="cfg_url">Base URL</string>
     <string name="cfg_url_hint">https://api.example.com/v1</string>

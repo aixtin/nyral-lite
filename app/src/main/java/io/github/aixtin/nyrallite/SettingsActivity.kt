@@ -50,6 +50,10 @@ class SettingsActivity : AppCompatActivity() {
                 getString(R.string.settings_model_on, api.model.ifBlank { "—" }, api.baseUrl)
             }
         findViewById<TextView>(R.id.summary_search).text =
-            SearchPrefs.load(this).searxngEndpoint
+            if (SearchPrefs.load(this).tavilyKey.isBlank()) {
+                getString(R.string.settings_unset)
+            } else {
+                "Tavily"
+            }
     }
 }

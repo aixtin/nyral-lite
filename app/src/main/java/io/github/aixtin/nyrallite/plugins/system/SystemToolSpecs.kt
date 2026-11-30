@@ -59,7 +59,7 @@ internal object SystemToolSpecs {
         "properties":{
             "url":{"type":"string","description":"要抓取的完整 URL，仅支持 https"},
             "offset":{"type":"integer","description":"可选，跳过响应体前 N 字节再读取，用于超大内容的分段抓取"},
-            "extract":{"type":"string","description":"可选正文提取方式：readability（默认，快）或 jina（重路径，经 r.jina.ai 抓取，支持 PDF 和 JS 渲染页面，较慢）"}
+            "extract":{"type":"string","description":"已废弃，忽略"}
         },
         "required":["url"]
     }"""
@@ -68,7 +68,7 @@ internal object SystemToolSpecs {
         "type":"object",
         "properties":{
             "query":{"type":"string","description":"搜索关键词"},
-            "provider":{"type":"string","description":"可选搜索引擎：searxng（默认）或 tavily"}
+            "provider":{"type":"string","description":"已废弃，忽略"}
         },
         "required":["query"]
     }"""
@@ -114,7 +114,7 @@ internal object SystemToolSpecs {
         ),
         ToolSpec(
             name = "http_fetch",
-            description = "抓取网页或 RSS/JSON 等静态内容并返回正文文本。HTML 页面自动提取正文（剥掉标签/脚本/导航），非 HTML 原样返回；仅支持 https，响应超长时截断头部交付，可用 offset 分段读取。extract=jina 走重路径，可读 PDF 和 JS 渲染页面。",
+            description = "抓取网页或 RSS/JSON 等静态内容并返回正文文本。HTML 页面自动提取正文（剥掉标签/脚本/导航），非 HTML 原样返回；仅支持 https，响应超长时截断头部交付，可用 offset 分段读取。",
             parametersJson = PARAMS_HTTP_FETCH,
         ),
         ToolSpec(

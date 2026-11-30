@@ -14,6 +14,6 @@ data class ToolCard(
     var running: Boolean = true,
     var durationMs: Long = 0L,
     var expanded: Boolean = false,
-    /** 工具产出的文件（如 ssh_fetch 取回的远端文件），在卡片内展示。 */
+    /** 工具产出的文件（如取回的远端文件），在卡片内展示。 */
     var attachments: List<AttachmentRef> = emptyList(),
 )

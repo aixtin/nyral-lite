@@ -9,11 +9,8 @@ import java.net.URL
  * 受限网络拉取：仅 https、响应体超上限截断头部交付。
  * 明文 http 一律拒绝——URL 来自模型，不放宽到明文。
  *
- * 双路径：
- * - readability（默认，快路径）：直连目标站，HTML 先提取正文再交付（见 [HtmlTextExtractor]），
- *   非 HTML（RSS XML/JSON/纯文本）原样返回；
- * - jina（重路径）：经 r.jina.ai 代理抓取（免费无 key，限速 20 RPM），支持 PDF 和 JS 渲染页面，
- *   返回纯文本/markdown，直接截断交付。第三方公共服务，地址写死，后续如需可换可在设置留口子。
+ * 直连目标站，HTML 先提取正文再交付（见 [HtmlTextExtractor]），
+ * 非 HTML（RSS XML/JSON/纯文本）原样返回。
  *
  * offset 可跳过响应体前 N 字节，用于超大响应的分段读取兜底。
  */
@@ -21,14 +18,6 @@ internal object HttpFetcher {
 
     private const val CONNECT_TIMEOUT_MS = 5_000
     private const val READ_TIMEOUT_MS = 5_000
-
-    /** jina 重路径要等远端渲染，超时放宽 */
-    private const val JINA_TIMEOUT_MS = 20_000
-
-    private const val JINA_READER_BASE = "https://r.jina.ai/"
-
-    const val EXTRACT_READABILITY = "readability"
-    const val EXTRACT_JINA = "jina"
 
     /**
      * 提取正文前最多读取的原始字节数。HTML 的 head（样式/脚本）可轻松超过 4KB，
@@ -39,15 +28,12 @@ internal object HttpFetcher {
     /** 模型侧工具结果上限：与原插件通道的 RESULT_CAP 一致 */
     private const val RESULT_CAP = 4096
 
-    fun fetch(url: String, offset: Int = 0, extract: String = EXTRACT_READABILITY): ByteArray? {
+    fun fetch(url: String, offset: Int = 0): ByteArray? {
         if (!url.startsWith("https://")) return null
-        return when (extract) {
-            EXTRACT_JINA -> fetchViaJina(url, offset)
-            else -> fetchDirect(url, offset)
-        }
+        return fetchDirect(url, offset)
     }
 
-    /** 快路径：直连目标站，HTML 提取正文，非 HTML 原样截断 */
+    /** 直连目标站，HTML 提取正文，非 HTML 原样截断 */
     private fun fetchDirect(url: String, offset: Int): ByteArray? {
         return runCatching {
             val conn = URL(url).openConnection() as HttpURLConnection
@@ -74,25 +60,6 @@ internal object HttpFetcher {
                         else -> raw.copyOf(minOf(raw.size, RESULT_CAP))
                     }
                 }
-            } finally {
-                conn.disconnect()
-            }
-        }.getOrNull()
-    }
-
-    /** 重路径：经 r.jina.ai 抓取，返回纯文本/markdown，直接按上限截断 */
-    private fun fetchViaJina(url: String, offset: Int): ByteArray? {
-        return runCatching {
-            val conn = URL("$JINA_READER_BASE$url").openConnection() as HttpURLConnection
-            conn.connectTimeout = JINA_TIMEOUT_MS
-            conn.readTimeout = JINA_TIMEOUT_MS
-            conn.instanceFollowRedirects = true
-            conn.setRequestProperty("User-Agent", "NyralLite/0.1 (+https://github.com/aixtin/nyral-lite)")
-            conn.setRequestProperty("Accept", "text/plain")
-            try {
-                if (conn.responseCode !in 200..299) return@runCatching null
-                val input = conn.inputStream ?: return@runCatching null
-                input.use { readFrom(it, offset, RESULT_CAP) }
             } finally {
                 conn.disconnect()
             }

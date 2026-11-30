@@ -10,17 +10,12 @@ object SearchPrefs {
 
     private const val PREFS_NAME = "nyral_lite_plugin_config"
     private const val NS = "system-tools"
-    private const val KEY_ENDPOINT = "$NS/searxng_endpoint"
     private const val KEY_TAVILY_KEY = "$NS/tavily_key"
-
-    /** SearXNG 默认公共实例；用户可在设置里换成自建端点 */
-    const val DEFAULT_SEARXNG_ENDPOINT = "https://searx.be"
 
     fun load(context: Context): SearchConfig {
         val sp = context.applicationContext
             .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         return SearchConfig(
-            searxngEndpoint = sp.getString(KEY_ENDPOINT, null) ?: DEFAULT_SEARXNG_ENDPOINT,
             tavilyKey = sp.getString(KEY_TAVILY_KEY, null).orEmpty(),
         )
     }
@@ -29,14 +24,12 @@ object SearchPrefs {
         val sp = context.applicationContext
             .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         sp.edit()
-            .putString(KEY_ENDPOINT, config.searxngEndpoint.trim())
             .putString(KEY_TAVILY_KEY, config.tavilyKey.trim())
             .apply()
     }
 }
 
-/** 搜索后端配置：SearXNG 端点 + Tavily 密钥。 */
+/** 搜索后端配置：Tavily 密钥。没填 key 时 web_search 不注册。 */
 data class SearchConfig(
-    val searxngEndpoint: String = SearchPrefs.DEFAULT_SEARXNG_ENDPOINT,
     val tavilyKey: String = "",
 )

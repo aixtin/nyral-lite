@@ -25,7 +25,13 @@ class SystemToolSource(
 
     override val sourceId: String = "builtin:system-tools"
 
-    override suspend fun list(): List<ToolSpec> = SystemToolSpecs.ALL
+    override suspend fun list(): List<ToolSpec> =
+        if (searchConfig().tavilyKey.isBlank()) {
+            // 没填 Tavily key 就不暴露搜索工具
+            SystemToolSpecs.ALL.filter { it.name != "web_search" }
+        } else {
+            SystemToolSpecs.ALL
+        }
 
     override suspend fun callOrNull(name: String, argumentsJson: String): ToolResult? {
         return when (name) {
@@ -118,9 +124,7 @@ class SystemToolSource(
         val params = parseToolArgs(json)
         val url = params["url"] ?: return ToolResult("缺少参数 url", isError = true)
         val offset = params["offset"]?.toIntOrNull() ?: 0
-        val extract = params["extract"]?.lowercase()?.takeIf { it.isNotBlank() }
-            ?: HttpFetcher.EXTRACT_READABILITY
-        val bytes = HttpFetcher.fetch(url, offset, extract)
+        val bytes = HttpFetcher.fetch(url, offset)
             ?: return ToolResult("抓取失败：仅支持 https，且需在超时时间内响应", isError = true)
         ToolResult(bytes.toString(Charsets.UTF_8))
     }.getOrElse { ToolResult("抓取失败: ${it.message}", isError = true) }
@@ -129,13 +133,7 @@ class SystemToolSource(
         val params = parseToolArgs(json)
         val query = params["query"]?.takeIf { it.isNotBlank() }
             ?: return ToolResult("缺少参数 query", isError = true)
-        val provider = params["provider"]?.lowercase()?.takeIf { it.isNotBlank() } ?: "searxng"
-        val cfg = searchConfig()
-        val hits = when (provider) {
-            "searxng" -> WebSearchClient.searchSearxng(cfg.searxngEndpoint, query)
-            "tavily" -> WebSearchClient.searchTavily(cfg.tavilyKey, query)
-            else -> return ToolResult("未知 provider：$provider（可选 searxng / tavily）", isError = true)
-        }
+        val hits = WebSearchClient.searchTavily(searchConfig().tavilyKey, query)
         if (hits.isEmpty()) return ToolResult("没有搜到结果：$query")
         val sb = StringBuilder()
         hits.forEachIndexed { i, h ->

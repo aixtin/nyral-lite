@@ -163,9 +163,6 @@ dependencies {
     implementation("org.commonmark:commonmark-ext-gfm-strikethrough:0.21.0")
     implementation("org.commonmark:commonmark-ext-gfm-tables:0.21.0")
     // http_fetch 的 HTML 正文提取（Readability 算法，jsoup 系）
-    implementation("com.hierynomus:sshj:0.38.0")
-    // sshj 的 curve25519/Ed25519 密钥交换需要完整版 BouncyCastle（安卓自带精简版不支持）
-    implementation("org.bouncycastle:bcprov-jdk18on:1.78.1")
     implementation("org.slf4j:slf4j-nop:2.0.13")
     implementation("net.dankito.readability4j:readability4j:1.0.8")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
