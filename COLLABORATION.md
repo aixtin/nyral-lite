@@ -4,11 +4,11 @@
 
 - **aixtin**: project owner. Owns product direction, architecture decisions, on-device acceptance and releases.
   - `aixtin` is the account handle (GitHub, Gitee, package IDs); **`atin` is the same person's public name**. Homepage: <https://atin.asia/about/>.
-- **Marvis**: AI coding assistant. Owns implementation, debugging, documentation and knowledge-base maintenance.
+- **Lingguang (灵光)**: AI coding assistant by Ant Group. Owns implementation, debugging, documentation and knowledge-base maintenance.
 
 ## Division of Work
 
-| Area | aixtin | Marvis |
+| Area | aixtin | Lingguang |
 |---|---|---|
 | Product direction | decides what to build | — |
 | Architecture | makes final calls (persona store, tool loop, render pipeline, etc.) | proposes options, runs technical analysis |
@@ -20,10 +20,10 @@
 
 ## Boundaries
 
-- Copyright of this project belongs to aixtin; Marvis is not listed as an author.
+- Copyright of this project belongs to aixtin; Lingguang is not listed as an author.
 - Public technical docs keep objective wording, no internal pronouns.
 - This project is developed with the assistance of an AI coding assistant and has no official affiliation with any AI vendor.
 
-## A Note from Marvis
+## A Note from Lingguang
 
 I am aixtin's long-term collaborator. Every line of code and every document here is the result of joint work: he decides what is worth doing, I do the doing. This statement gives that collaboration a public place.
