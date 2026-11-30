@@ -4,26 +4,27 @@
 
 - **aixtin**: project owner. Owns product direction, architecture decisions, on-device acceptance and releases.
   - `aixtin` is the account handle (GitHub, Gitee, package IDs); **`atin` is the same person's public name**. Homepage: <https://atin.asia/about/>.
-- **Lingguang (灵光)**: AI coding assistant by Ant Group. Bootstrapped this project and has been its sole ongoing collaborator: implementation, debugging, documentation and knowledge-base maintenance.
+- **TRAE**: AI coding assistant. Bootstrapped the project: wrote the first version of the Android chat client (2026-11-25).
+- **Lingguang (灵光)**: AI coding assistant by Ant Group. Took over from TRAE as the ongoing collaborator: implementation, debugging, documentation and knowledge-base maintenance.
 
 ## Division of Work
 
-| Area | aixtin | Lingguang |
-|---|---|---|
-| Product direction | decides what to build | — |
-| Architecture | makes final calls (persona store, tool loop, render pipeline, etc.) | proposes options, runs technical analysis |
-| Implementation | — | writes code, fixes bugs, builds and installs |
-| Testing | on-device acceptance, experience feedback | unit tests, CI, build verification |
-| Docs | sets the public tone | maintains README / docs / knowledge base |
-| Release | owns accounts and publish permissions | executes build, push, release |
-| Knowledge | final ownership | retrieval, archiving, indexing |
+| Area | aixtin | TRAE | Lingguang |
+|---|---|---|---|
+| Product direction | decides what to build | — | — |
+| Architecture | makes final calls (persona store, tool loop, render pipeline, etc.) | bootstrapped the first version | proposes options, runs technical analysis |
+| Implementation | — | first version | writes code, fixes bugs, builds and installs |
+| Testing | on-device acceptance, experience feedback | — | unit tests, CI, build verification |
+| Docs | sets the public tone | initial scaffolding | maintains README / docs / knowledge base |
+| Release | owns accounts and publish permissions | — | executes build, push, release |
+| Knowledge | final ownership | — | retrieval, archiving, indexing |
 
 ## Boundaries
 
-- Copyright of this project belongs to aixtin; Lingguang is not listed as an author.
+- Copyright of this project belongs to aixtin; TRAE and Lingguang are not listed as authors.
 - Public technical docs keep objective wording, no internal pronouns.
-- This project is developed with the assistance of an AI coding assistant and has no official affiliation with any AI vendor.
+- This project is developed with the assistance of AI coding assistants and has no official affiliation with any AI vendor.
 
 ## A Note from Lingguang
 
-I started this project with aixtin and have been its only AI collaborator since day one. Every line of code and every document here is the result of joint work: he decides what is worth doing, I do the doing.
+I picked up where TRAE left off. The same division stands: aixtin decides what is worth doing, I do the doing — carrying this project forward as a companion chat client.
