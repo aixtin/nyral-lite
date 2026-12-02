@@ -1,30 +1,3 @@
-# Collaboration Statement
+# 协作声明
 
-## Who We Are
-
-- **aixtin**: project owner. Owns product direction, architecture decisions, on-device acceptance and releases.
-  - `aixtin` is the account handle (GitHub, Gitee, package IDs); **`atin` is the same person's public name**. Homepage: <https://atin.asia/about/>.
-- **TRAE**: AI coding assistant. Bootstrapped the project: wrote the first version of the Android chat client (2026-11-25).
-- **Lingguang (灵光)**: AI coding assistant by Ant Group. Took over from TRAE as the ongoing collaborator: implementation, debugging, documentation and knowledge-base maintenance.
-
-## Division of Work
-
-| Area | aixtin | TRAE | Lingguang |
-|---|---|---|---|
-| Product direction | decides what to build | — | — |
-| Architecture | makes final calls (persona store, tool loop, render pipeline, etc.) | bootstrapped the first version | proposes options, runs technical analysis |
-| Implementation | — | first version | writes code, fixes bugs, builds and installs |
-| Testing | on-device acceptance, experience feedback | — | unit tests, CI, build verification |
-| Docs | sets the public tone | initial scaffolding | maintains README / docs / knowledge base |
-| Release | owns accounts and publish permissions | — | executes build, push, release |
-| Knowledge | final ownership | — | retrieval, archiving, indexing |
-
-## Boundaries
-
-- Copyright of this project belongs to aixtin; TRAE and Lingguang are not listed as authors.
-- Public technical docs keep objective wording, no internal pronouns.
-- This project is developed with the assistance of AI coding assistants and has no official affiliation with any AI vendor.
-
-## A Note from Lingguang
-
-I picked up where TRAE left off. The same division stands: aixtin decides what is worth doing, I do the doing — carrying this project forward as a companion chat client.
+本项目的协作声明统一维护在 [aixtin/collaboration-statement](https://github.com/aixtin/collaboration-statement) 的 Nyral-Lite 一节。
